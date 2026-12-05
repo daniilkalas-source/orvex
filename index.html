@@ -58,10 +58,10 @@ header{display:flex;align-items:center;justify-content:space-between;padding:8px
 .ci .x{color:var(--mt);padding:8px}
 .ci .x svg{width:16px;height:16px}
 .sb{display:flex;align-items:center;gap:10px;color:var(--mt);padding:10px 8px;text-align:left;width:100%}
-#set{position:absolute;inset:0;background:#000a;display:none;z-index:30;align-items:flex-end}
-#set.o{display:flex}
-#sp{width:100%;background:var(--sf);border-radius:24px 24px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px);max-height:90%;overflow-y:auto}
-#sp h3{margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+#set,#ms{position:absolute;inset:0;background:#000a;display:none;z-index:30;align-items:flex-end}
+#set.o,#ms.o{display:flex}
+#sp,#mp{width:100%;background:var(--sf);border-radius:24px 24px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px);max-height:90%;overflow-y:auto}
+#sp h3,#mp h3{margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
 .row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--bd)}
 .row .tt{flex:1}
 .row small{display:block;color:var(--mt);font-size:13px;line-height:1.35}
@@ -71,6 +71,16 @@ header{display:flex;align-items:center;justify-content:space-between;padding:8px
 .sw.on{background:var(--ac);border-color:var(--ac)}
 .sw.on::after{left:23px;background:#fff}
 .sw[disabled]{opacity:.4}
+#mchip{display:flex;align-items:center;gap:6px;margin:0 auto 4px;padding:7px 14px;border-radius:16px;background:var(--sf);border:1px solid var(--bd);font-size:14px;max-width:80vw;flex:none}
+#mchip span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mchip svg{width:16px;height:16px}
+#mchip.no{color:var(--ac2);border-color:var(--ac2)}
+.mi{display:block;width:100%;text-align:left;padding:11px 12px;border-radius:12px;word-break:break-all}
+.mi.cur{background:var(--sf2);color:var(--ac2)}
+.mi small{display:block;color:var(--mt);font-size:12px}
+#kst{font-size:13px;margin-top:8px;color:var(--mt)}
+#kst.ok{color:#34d399}
+#kst.er{color:#f87171}
 </style>
 </head>
 <body>
@@ -80,6 +90,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:8px
     <div id="isl"><i class="d"></i><span id="itx">ORVEX</span></div>
     <button class="ib" id="new" aria-label="Новый чат" data-i="edit"></button>
   </header>
+  <button id="mchip"><span id="mtx">Выберите модель</span><span data-i="chev"></span></button>
   <div id="chat"></div>
   <div id="bar">
     <div id="plus">
@@ -114,12 +125,19 @@ header{display:flex;align-items:center;justify-content:space-between;padding:8px
           <option value="openrouter">OpenRouter</option>
         </select>
         <input class="fld" id="key" type="password" placeholder="API-ключ" autocomplete="off" autocapitalize="off" spellcheck="false">
-        <input class="fld" id="model" type="text" placeholder="Модель" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="fld" id="ksave" style="background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-weight:600;text-align:center;border:0">Проверить и сохранить ключ</button><div id="kst"></div>
         <small id="hint" style="margin-top:8px"></small>
       </div>
       <div class="row"><span data-i="mic"></span><div class="tt">Голосовое управление<small id="vcn">Микрофон слушает постоянно. Скажи: «Орвекс, открой Телеграм» или просто говори с ИИ.</small></div><button class="sw" id="s_vc" aria-label="Голосовое управление"></button></div>
       <div class="row"><span data-i="vol"></span><div class="tt">Озвучивать ответы<small>ORVEX читает ответы вслух.</small></div><button class="sw" id="s_sp" aria-label="Озвучивать ответы"></button></div>
       <div class="row"><span data-i="moon"></span><div class="tt">Тёмная тема<small>Выключено — тема как в системе.</small></div><button class="sw" id="s_th" aria-label="Тёмная тема"></button></div>
+    </div>
+  </div>
+  <div id="ms">
+    <div id="mp">
+      <h3><b>Выберите модель</b><button class="ib" id="cm" aria-label="Закрыть" data-i="close"></button></h3>
+      <small style="color:var(--mt);display:block;margin-bottom:8px">Если модель ответит ошибкой 429 или 403, выбери другую: некоторые могут быть платными или с малым лимитом.</small>
+      <div id="mlist"></div>
     </div>
   </div>
 </div>
@@ -147,7 +165,8 @@ bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.
 spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
 open:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>',
 vol:'<path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 010 6"/>',
-moon:'<path d="M20 14A8 8 0 0110 4a8 8 0 1010 10z"/>'
+moon:'<path d="M20 14A8 8 0 0110 4a8 8 0 1010 10z"/>',
+chev:'<path d="M6 9l6 6 6-6"/>'
 };
 function ic(n){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>'}
 Array.prototype.forEach.call(document.querySelectorAll("[data-i]"),function(e){var n=e.getAttribute("data-i");if(IC[n])e.insertAdjacentHTML("afterbegin",ic(n))});
@@ -166,7 +185,7 @@ var APPS=[
 ];
 var $=function(i){return document.getElementById(i)};
 var chat=$("chat"),inp=$("in"),isl=$("isl"),itx=$("itx");
-var S={chats:[],cur:null,set:{vc:false,sp:false,th:false},prov:"gemini",keys:{},models:{}};
+var S={chats:[],cur:null,set:{vc:false,sp:false,th:false},prov:"gemini",keys:{},models:{},ok:{},list:{}};
 try{var r=JSON.parse(localStorage.getItem("orvex_app")||"null");if(r&&r.chats){for(var k in r)S[k]=r[k]}}catch(e){}
 function save(){try{localStorage.setItem("orvex_app",JSON.stringify(S))}catch(e){}}
 function cc(){return S.chats.find(function(c){return c.id===S.cur})}
@@ -250,7 +269,7 @@ function readStream(resp,onChunk,sig){
     return pump()})}
   return pump()}
 function ask(hist,signal,onText){
-  var p=S.prov,key=S.keys[p],model=S.models[p]||PROV[p].m,out="",url,headers={"Content-Type":"application/json"},body,pick;
+  var p=S.prov,key=S.keys[p],model=S.models[p],out="",url,headers={"Content-Type":"application/json"},body,pick;
   if(p==="gemini"){
     url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":streamGenerateContent?alt=sse";
     headers["x-goog-api-key"]=key;
@@ -271,7 +290,8 @@ function ask(hist,signal,onText){
 function send(text){
   text=(text||"").trim();if(!text||busy)return;
   var c=cc();
-  if(!S.keys[S.prov]){$("set").classList.add("o");syncSet();return}
+  if(!S.ok[S.prov]){syncSet();$("set").classList.add("o");return}
+  if(!S.models[S.prov]){openModels();return}
   c.msgs.push({r:"u",t:text});
   if(c.title==="Новый чат"){c.title=text.slice(0,30);list()}
   var a={r:"a",t:""};c.msgs.push(a);
@@ -308,10 +328,48 @@ Array.prototype.forEach.call($("plus").querySelectorAll("button"),function(b){b.
   if(/: $/.test(p)){inp.value=p;inp.focus();grow()}else send(p)}});
 
 /* настройки */
-function syncSet(){var p=S.prov;$("prov").value=p;$("key").value=S.keys[p]||"";$("model").value=S.models[p]||"";$("model").placeholder="Модель (по умолчанию "+PROV[p].m+")";$("hint").textContent=PROV[p].h}
-$("prov").onchange=function(){S.prov=$("prov").value;save();syncSet()};
-$("key").oninput=function(){S.keys[S.prov]=$("key").value.trim();save()};
-$("model").oninput=function(){S.models[S.prov]=$("model").value.trim();save()};
+function syncSet(){var p=S.prov;$("prov").value=p;$("key").value=S.keys[p]||"";$("hint").textContent=PROV[p].h;var st=$("kst");st.className=S.ok[p]?"ok":"";st.textContent=S.ok[p]?"Ключ сохранён.":"Ключ не сохранён. Нажми кнопку выше."}
+function updateChip(){var p=S.prov,m=S.models[p],c=$("mchip"),ok=S.ok[p]&&m;$("mtx").textContent=ok?m:"Выберите модель";c.classList.toggle("no",!ok)}
+function fetchModels(p,key){
+  var url,h={};
+  if(p==="gemini"){url="https://generativelanguage.googleapis.com/v1beta/models?pageSize=200";h["x-goog-api-key"]=key}
+  else if(p==="groq"){url="https://api.groq.com/openai/v1/models";h["Authorization"]="Bearer "+key}
+  else{url="https://openrouter.ai/api/v1/models";h["Authorization"]="Bearer "+key}
+  return fetch(url,{headers:h}).then(function(r){
+    if(!r.ok)return r.text().then(function(t){var m="";try{m=JSON.parse(t).error.message}catch(e){}var er=new Error(m||("HTTP "+r.status));er.status=r.status;throw er});
+    return r.json()}).then(function(j){
+    var out=[];
+    if(p==="gemini"){(j.models||[]).forEach(function(x){var id=(x.name||"").replace(/^models\//,"");
+      if((x.supportedGenerationMethods||[]).indexOf("generateContent")<0)return;
+      if(/embed|imagen|veo|tts|live|aqa/i.test(id))return;out.push({id:id,n:x.displayName||""})})}
+    else if(p==="groq"){(j.data||[]).forEach(function(x){if(/whisper|tts|guard|orpheus/i.test(x.id))return;out.push({id:x.id,n:""})})}
+    else{(j.data||[]).forEach(function(x){if(/:free$/.test(x.id))out.push({id:x.id,n:x.name||""})})}
+    return out})}
+function openModels(){
+  var p=S.prov,box=$("mlist");box.textContent="";$("ms").classList.add("o");
+  if(!S.ok[p]){var d=document.createElement("div");d.style.padding="8px 4px";d.textContent="Сначала сохрани API-ключ в настройках.";box.appendChild(d);
+    var b=document.createElement("button");b.className="fld";b.style.textAlign="center";b.textContent="Открыть настройки";
+    b.onclick=function(){$("ms").classList.remove("o");syncSet();$("set").classList.add("o")};box.appendChild(b);return}
+  (S.list[p]||[]).forEach(function(x){var b=document.createElement("button");b.className="mi"+(x.id===S.models[p]?" cur":"");
+    b.textContent=x.id;if(x.n&&x.n!==x.id){var sm=document.createElement("small");sm.textContent=x.n;b.appendChild(sm)}
+    b.onclick=function(){S.models[p]=x.id;save();updateChip();$("ms").classList.remove("o")};box.appendChild(b)})}
+$("prov").onchange=function(){S.prov=$("prov").value;save();syncSet();updateChip()};
+$("key").oninput=function(){S.keys[S.prov]=$("key").value.trim();S.ok[S.prov]=false;save();updateChip();var st=$("kst");st.className="";st.textContent="Ключ изменён. Нажми «Проверить и сохранить ключ»."};
+$("ksave").onclick=function(){
+  var p=S.prov,key=($("key").value||"").trim(),st=$("kst");
+  if(!key){st.className="er";st.textContent="Сначала вставь ключ.";return}
+  S.keys[p]=key;st.className="";st.textContent="Проверяю…";$("ksave").disabled=true;
+  fetchModels(p,key).then(function(list){
+    if(!list.length)throw new Error("список моделей пуст");
+    S.list[p]=list;S.ok[p]=true;
+    if(!list.some(function(x){return x.id===S.models[p]}))S.models[p]="";
+    save();st.className="ok";st.textContent="Ключ сохранён. Моделей: "+list.length+". Закрой настройки и выбери модель вверху чата.";updateChip()})
+  .catch(function(e){S.ok[p]=false;save();st.className="er";
+    st.textContent=(e.status===400||e.status===401||e.status===403)?"Ключ не подошёл. Проверь, что скопировал его целиком. "+(e.message||""):"Не удалось проверить: "+(e.message||"ошибка сети");updateChip()})
+  .then(function(){$("ksave").disabled=false})};
+$("mchip").onclick=openModels;
+$("cm").onclick=function(){$("ms").classList.remove("o")};
+$("ms").onclick=function(e){if(e.target===$("ms"))$("ms").classList.remove("o")};
 function sw(id,key,after){var b=$(id);function r(){b.classList.toggle("on",!!S.set[key])}r();
   b.onclick=function(){if(b.disabled)return;S.set[key]=!S.set[key];save();r();if(after)after()}}
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -344,7 +402,7 @@ if(SR){mic.hidden=false;
 }else{$("s_vc").disabled=true;$("vcn").textContent="Этот браузер не поддерживает распознавание речи. Открой в Chrome или Safari."}
 
 render();list();
-if(!S.keys[S.prov]){syncSet();$("set").classList.add("o")}
+updateChip();if(!S.ok[S.prov]){syncSet();$("set").classList.add("o")}
 })();
 </script>
 </body>
