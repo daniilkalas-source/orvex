@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<title>ORVEX</title>
+<style>
+:root{--bg:#0b0d12;--sf:#151922;--sf2:#1d2330;--tx:#eef1f7;--mt:#8b93a7;--ac:#7c5cff;--ac2:#22d3ee;--bd:#262d3d;--ub:#2a2f45;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f6f7fb;--sf:#fff;--sf2:#eceef6;--tx:#12151d;--mt:#667088;--bd:#dde1ee;--ub:#e4e1ff;color-scheme:light}}
+:root[data-theme="dark"]{--bg:#0b0d12;--sf:#151922;--sf2:#1d2330;--tx:#eef1f7;--mt:#8b93a7;--bd:#262d3d;--ub:#2a2f45}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.5 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#app{height:100%;display:flex;flex-direction:column;position:relative;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;gap:8px;flex:none}
+.ib{width:42px;height:42px;border-radius:50%;background:var(--sf);border:1px solid var(--bd);display:grid;place-items:center}
+#isl{display:flex;align-items:center;gap:8px;background:#000;color:#fff;border-radius:22px;padding:9px 16px;min-width:120px;max-width:64vw;border:1px solid #2b2b34}
+#isl .d{width:9px;height:9px;border-radius:50%;background:var(--ac2);flex:none}
+#isl.th .d{animation:p 1s infinite}
+#isl.sp .d{background:#34d399;animation:p .5s infinite}
+#isl.ls .d{background:#f87171;animation:p .8s infinite}
+#isl span{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes p{50%{transform:scale(1.6);opacity:.5}}
+#chat{flex:1;overflow-y:auto;padding:8px 14px 16px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:86%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;word-wrap:break-word}
+.m.u{align-self:flex-end;background:var(--ub);border-bottom-right-radius:6px}
+.m.a{align-self:flex-start;background:var(--sf);border:1px solid var(--bd);border-bottom-left-radius:6px}
+.m.e{color:#f87171}
+.act{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;text-decoration:none;font-weight:600}
+#wel{margin:auto;text-align:center;padding:20px}
+#wel h1{font-size:44px;letter-spacing:6px;margin:0 0 6px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+#wel p{color:var(--mt);margin:0 0 18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:9px 14px;font-size:14px}
+#bar{flex:none;padding:8px 12px 12px;position:relative}
+#box{display:flex;align-items:flex-end;gap:6px;background:var(--sf);border:1px solid var(--bd);border-radius:26px;padding:6px}
+#in{flex:1;background:none;border:0;outline:0;color:var(--tx);resize:none;max-height:130px;padding:9px 4px;min-height:42px;font:inherit}
+.rb{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none}
+#snd{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff}
+#mic.on{background:#ef4444;color:#fff;animation:p 1.2s infinite}
+#plus{position:absolute;bottom:68px;left:12px;background:var(--sf2);border:1px solid var(--bd);border-radius:16px;padding:6px;display:none;z-index:5;min-width:230px}
+#plus.o{display:block}
+#plus button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:10px}
+#side{position:absolute;inset:0 auto 0 0;width:min(82vw,320px);background:var(--sf);border-right:1px solid var(--bd);transform:translateX(-102%);transition:transform .25s;z-index:20;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px 12px}
+#side.o{transform:none}
+#shade{position:absolute;inset:0;background:#0007;display:none;z-index:15}
+#shade.o{display:block}
+#side h2{margin:4px 6px 10px;font-size:20px;letter-spacing:3px}
+.nb{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-radius:14px;padding:11px;margin-bottom:10px;font-weight:600;width:100%}
+#list{flex:1;overflow-y:auto}
+.ci{display:flex;align-items:center;border-radius:12px;padding:2px 4px 2px 10px}
+.ci.cur{background:var(--sf2)}
+.ci .t{flex:1;padding:9px 0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ci .x{color:var(--mt);padding:8px}
+.ci .x svg{width:16px;height:16px}
+.sb{display:flex;align-items:center;gap:10px;color:var(--mt);padding:10px 8px;text-align:left;width:100%}
+#set{position:absolute;inset:0;background:#000a;display:none;z-index:30;align-items:flex-end}
+#set.o{display:flex}
+#sp{width:100%;background:var(--sf);border-radius:24px 24px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px);max-height:90%;overflow-y:auto}
+#sp h3{margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--bd)}
+.row .tt{flex:1}
+.row small{display:block;color:var(--mt);font-size:13px;line-height:1.35}
+.fld{width:100%;margin-top:8px;background:var(--sf2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;outline:0}
+.sw{width:50px;height:30px;border-radius:15px;background:var(--sf2);border:1px solid var(--bd);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--mt);transition:all .2s}
+.sw.on{background:var(--ac);border-color:var(--ac)}
+.sw.on::after{left:23px;background:#fff}
+.sw[disabled]{opacity:.4}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="ib" id="menu" aria-label="Меню" data-i="menu"></button>
+    <div id="isl"><i class="d"></i><span id="itx">ORVEX</span></div>
+    <button class="ib" id="new" aria-label="Новый чат" data-i="edit"></button>
+  </header>
+  <div id="chat"></div>
+  <div id="bar">
+    <div id="plus">
+      <button data-i="book" data-p="Помоги разобраться с учебной темой. Спроси, какая тема и класс.">Помощь с учёбой</button>
+      <button data-i="calc" data-p="Реши задачу по шагам и объясни каждый шаг: ">Решить задачу</button>
+      <button data-i="bulb" data-p="Объясни очень просто, как для друга: ">Объясни просто</button>
+      <button data-i="spark" data-p="Придумай идею для проекта: ">Придумать идею</button>
+    </div>
+    <div id="box">
+      <button class="rb" id="pl" aria-label="Добавить" data-i="plus"></button>
+      <textarea id="in" rows="1" placeholder="Спроси ORVEX"></textarea>
+      <button class="rb" id="mic" aria-label="Голос" data-i="mic" hidden></button>
+      <button class="rb" id="snd" aria-label="Отправить"></button>
+    </div>
+  </div>
+  <div id="shade"></div>
+  <aside id="side">
+    <h2>ORVEX</h2>
+    <button class="nb" id="nb"><span data-i="plus"></span>Новый чат</button>
+    <div id="list"></div>
+    <button class="sb" id="clr"><span data-i="trash"></span>Удалить все чаты</button>
+    <button class="sb" id="opset"><span data-i="settings"></span>Настройки</button>
+  </aside>
+  <div id="set">
+    <div id="sp">
+      <h3><b>Настройки</b><button class="ib" id="cs" aria-label="Закрыть" data-i="close"></button></h3>
+      <div class="row" style="display:block">
+        <div class="tt">Сервер ИИ<small>Выбери, где взять бесплатный ключ (см. подсказку ниже).</small></div>
+        <select class="fld" id="prov">
+          <option value="gemini">Google Gemini</option>
+          <option value="groq">Groq</option>
+          <option value="openrouter">OpenRouter</option>
+        </select>
+        <input class="fld" id="key" type="password" placeholder="API-ключ" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <input class="fld" id="model" type="text" placeholder="Модель" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <small id="hint" style="margin-top:8px"></small>
+      </div>
+      <div class="row"><span data-i="mic"></span><div class="tt">Голосовое управление<small id="vcn">Микрофон слушает постоянно. Скажи: «Орвекс, открой Телеграм» или просто говори с ИИ.</small></div><button class="sw" id="s_vc" aria-label="Голосовое управление"></button></div>
+      <div class="row"><span data-i="vol"></span><div class="tt">Озвучивать ответы<small>ORVEX читает ответы вслух.</small></div><button class="sw" id="s_sp" aria-label="Озвучивать ответы"></button></div>
+      <div class="row"><span data-i="moon"></span><div class="tt">Тёмная тема<small>Выключено — тема как в системе.</small></div><button class="sw" id="s_th" aria-label="Тёмная тема"></button></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+var SYS="Ты — ORVEX, дружелюбная русскоязычная нейросеть-помощник. Отвечай на языке пользователя, ясно и по делу. Помогай с учёбой: объясняй по шагам, приводи примеры. На трудные вопросы отвечай честно, а если не уверена — говори об этом. Не используй markdown-разметку (звёздочки, решётки), пиши обычным текстом.";
+var PROV={
+gemini:{m:"gemini-flash-latest",h:"Ключ бесплатно: aistudio.google.com/apikey (нужен аккаунт Google). Название модели смотри в AI Studio."},
+groq:{m:"llama-3.3-70b-versatile",h:"Ключ бесплатно: console.groq.com/keys. Модели: console.groq.com/docs/models"},
+openrouter:{m:"meta-llama/llama-3.3-70b-instruct:free",h:"Ключ бесплатно: openrouter.ai/keys. Бесплатные модели имеют окончание :free"}
+};
+var IC={
+menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',
+edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
+stop:'<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>',
+mic:'<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
+close:'<path d="M6 6l12 12M18 6L6 18"/>',
+trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>',
+book:'<path d="M4 19V5a2 2 0 012-2h14v16H6a2 2 0 00-2 2 2 2 0 002 2h14"/>',
+calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/>',
+bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/>',
+spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
+open:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>',
+vol:'<path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 010 6"/>',
+moon:'<path d="M20 14A8 8 0 0110 4a8 8 0 1010 10z"/>'
+};
+function ic(n){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>'}
+Array.prototype.forEach.call(document.querySelectorAll("[data-i]"),function(e){var n=e.getAttribute("data-i");if(IC[n])e.insertAdjacentHTML("afterbegin",ic(n))});
+
+var APPS=[
+{k:["телеграм","телеграмм","telegram","телега"],n:"Telegram",u:"tg://resolve"},
+{k:["ватсап","вацап","whatsapp"],n:"WhatsApp",u:"whatsapp://send"},
+{k:["ютуб","youtube"],n:"YouTube",u:"https://www.youtube.com"},
+{k:["тикток","тик ток","tiktok"],n:"TikTok",u:"https://www.tiktok.com"},
+{k:["инстаграм","instagram"],n:"Instagram",u:"https://www.instagram.com"},
+{k:["вконтакте","вк"],n:"ВКонтакте",u:"https://vk.com"},
+{k:["гугл","google","браузер"],n:"Google",u:"https://www.google.com"},
+{k:["карты","карту","навигатор"],n:"Карты",u:"https://maps.google.com"},
+{k:["почту","почта","gmail","гмейл"],n:"Почта",u:"mailto:"},
+{k:["музыку","музыка","spotify","спотифай"],n:"Spotify",u:"https://open.spotify.com"}
+];
+var $=function(i){return document.getElementById(i)};
+var chat=$("chat"),inp=$("in"),isl=$("isl"),itx=$("itx");
+var S={chats:[],cur:null,set:{vc:false,sp:false,th:false},prov:"gemini",keys:{},models:{}};
+try{var r=JSON.parse(localStorage.getItem("orvex_app")||"null");if(r&&r.chats){for(var k in r)S[k]=r[k]}}catch(e){}
+function save(){try{localStorage.setItem("orvex_app",JSON.stringify(S))}catch(e){}}
+function cc(){return S.chats.find(function(c){return c.id===S.cur})}
+function newChat(){var c={id:"c"+Date.now(),title:"Новый чат",msgs:[]};S.chats.unshift(c);S.cur=c.id;save();render();list()}
+if(!cc())newChat();
+
+var busy=false,ctl=null,isT=null,voice=false,speaking=false,listening=false,rec=null;
+function island(st,t){clearTimeout(isT);isl.className=st;itx.textContent=t}
+function idle(){isT=setTimeout(function(){island(voice?"ls":"",voice?"слушаю…":"ORVEX")},1800)}
+function theme(){if(S.set.th)document.documentElement.setAttribute("data-theme","dark");else document.documentElement.removeAttribute("data-theme")}
+theme();
+
+function bub(m){
+  var d=document.createElement("div");d.className="m "+m.r+(m.err?" e":"");
+  var s=document.createElement("div");s.textContent=m.t;d.appendChild(s);
+  if(m.act&&/^(https:|tg:|whatsapp:|mailto:)/.test(m.act.u)){
+    var a=document.createElement("a");a.className="act";a.href=m.act.u;a.target="_blank";a.rel="noopener";
+    a.insertAdjacentHTML("afterbegin",ic("open"));var t=document.createElement("span");t.textContent="Открыть "+m.act.n;a.appendChild(t);d.appendChild(a)}
+  return d}
+function render(){
+  chat.textContent="";var c=cc();
+  if(!c.msgs.length){
+    var w=document.createElement("div");w.id="wel";
+    w.innerHTML='<h1>ORVEX</h1><p>Твоя нейросеть. Спроси что угодно.</p><div class="chips"></div>';
+    var ch=w.querySelector(".chips");
+    ["Помоги с домашкой","Объясни квантовую физику просто","Придумай идею игры","Как лучше учить английский?"].forEach(function(t){
+      var b=document.createElement("button");b.className="chip";b.textContent=t;b.onclick=function(){send(t)};ch.appendChild(b)});
+    chat.appendChild(w);return}
+  c.msgs.forEach(function(m){chat.appendChild(bub(m))});
+  chat.scrollTop=chat.scrollHeight;
+}
+function list(){
+  var l=$("list");l.textContent="";
+  S.chats.forEach(function(c){
+    var d=document.createElement("div");d.className="ci"+(c.id===S.cur?" cur":"");
+    var t=document.createElement("button");t.className="t";t.textContent=c.title;
+    t.onclick=function(){S.cur=c.id;save();render();list();side(false)};
+    var x=document.createElement("button");x.className="x";x.setAttribute("aria-label","Удалить");x.insertAdjacentHTML("afterbegin",ic("trash"));
+    x.onclick=function(){S.chats=S.chats.filter(function(k){return k!==c});if(!cc()){S.cur=S.chats[0]?S.chats[0].id:null}
+      if(!S.cur)newChat();else{save();render();list()}};
+    d.appendChild(t);d.appendChild(x);l.appendChild(d)});
+}
+function side(o){$("side").classList.toggle("o",o);$("shade").classList.toggle("o",o)}
+function setBtn(){$("snd").innerHTML=ic(busy?"stop":"send")}
+setBtn();
+
+/* озвучка */
+function speak(text){
+  if(!(S.set.sp||voice)||!window.speechSynthesis||!text){restart();return}
+  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text.slice(0,700));u.lang="ru-RU";speaking=true;
+    u.onstart=function(){island("sp","говорю…")};
+    u.onend=u.onerror=function(){speaking=false;idle();restart()};
+    speechSynthesis.speak(u)}catch(e){speaking=false;restart()}
+}
+function openApp(name,raw){
+  var low=name.toLowerCase();
+  var app=APPS.find(function(a){return a.k.some(function(k){return low===k||low.indexOf(k)===0})});
+  if(!app)return false;
+  var c=cc();c.msgs.push({r:"u",t:raw});
+  c.msgs.push({r:"a",t:"Открываю "+app.n+". Если не открылось само, нажми кнопку ниже.",act:{n:app.n,u:app.u}});
+  if(c.title==="Новый чат")c.title="Открыть "+app.n;
+  save();render();list();speak("Открываю "+app.n);
+  try{var a=document.createElement("a");a.href=app.u;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}catch(e){}
+  return true}
+function handleVoice(raw){
+  var t=raw.toLowerCase().replace(/ё/g,"е").replace(/[.,!?;:«»"]/g," ").replace(/\s+/g," ").trim();
+  if(!t){restart();return}
+  var m=t.match(/^(орвекс|орвэкс|орвех|orvex)\s*(.*)$/);var rest=m?m[2]:t;
+  if(/^(стоп|хватит|замолчи|тихо)$/.test(rest)){try{speechSynthesis.cancel()}catch(e){}restart();return}
+  var o=rest.match(/^(открой|открыть|запусти|включи)\s+(приложение\s+|сайт\s+)?(.+)$/);
+  if(o&&openApp(o[3],raw))return;
+  send(raw)}
+
+/* запрос к ИИ */
+function readStream(resp,onChunk,sig){
+  var rd=resp.body.getReader(),dec=new TextDecoder(),buf="";sig.rd=rd;
+  function pump(){return rd.read().then(function(x){
+    if(x.done||sig.aborted)return;
+    buf+=dec.decode(x.value,{stream:true});var ls=buf.split("\n");buf=ls.pop();
+    ls.forEach(function(l){l=l.trim();if(l.indexOf("data:")!==0)return;var j=l.slice(5).trim();if(!j||j==="[DONE]")return;try{onChunk(JSON.parse(j))}catch(e){}});
+    return pump()})}
+  return pump()}
+function ask(hist,signal,onText){
+  var p=S.prov,key=S.keys[p],model=S.models[p]||PROV[p].m,out="",url,headers={"Content-Type":"application/json"},body,pick;
+  if(p==="gemini"){
+    url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":streamGenerateContent?alt=sse";
+    headers["x-goog-api-key"]=key;
+    body={systemInstruction:{parts:[{text:SYS}]},contents:hist.map(function(m){return{role:m.role==="user"?"user":"model",parts:[{text:m.content}]}})};
+    pick=function(j){var c=j.candidates&&j.candidates[0];return c&&c.content&&c.content.parts?c.content.parts.map(function(x){return x.text||""}).join(""):""};
+  }else{
+    url=p==="groq"?"https://api.groq.com/openai/v1/chat/completions":"https://openrouter.ai/api/v1/chat/completions";
+    headers["Authorization"]="Bearer "+key;
+    body={model:model,stream:true,messages:[{role:"system",content:SYS}].concat(hist)};
+    pick=function(j){var c=j.choices&&j.choices[0];return c&&c.delta&&c.delta.content?c.delta.content:""};
+  }
+  return fetch(url,{method:"POST",headers:headers,body:JSON.stringify(body)}).then(function(resp){
+    if(signal.aborted)return out;
+    if(!resp.ok)return resp.text().then(function(t){var msg="";try{var e=JSON.parse(t);msg=(e.error&&e.error.message)||""}catch(x){}
+      var er=new Error(msg||("HTTP "+resp.status));er.status=resp.status;throw er});
+    return readStream(resp,function(j){var d=pick(j);if(d){out+=d;onText(out)}},signal).then(function(){return out})});
+}
+function send(text){
+  text=(text||"").trim();if(!text||busy)return;
+  var c=cc();
+  if(!S.keys[S.prov]){$("set").classList.add("o");syncSet();return}
+  c.msgs.push({r:"u",t:text});
+  if(c.title==="Новый чат"){c.title=text.slice(0,30);list()}
+  var a={r:"a",t:""};c.msgs.push(a);
+  var hist=c.msgs.slice(0,-1).filter(function(m){return !m.err}).map(function(m){return{role:m.r==="u"?"user":"assistant",content:m.t}});
+  inp.value="";grow();render();
+  var el=chat.lastChild.firstChild;
+  busy=true;setBtn();ctl={aborted:false,rd:null,abort:function(){this.aborted=true;try{this.rd&&this.rd.cancel()}catch(e){}}};island("th","думает…");
+  ask(hist,ctl.signal,function(t){a.t=t;el.textContent=t;chat.scrollTop=chat.scrollHeight;island("sp",t.slice(-40).replace(/\s+/g," "))})
+  .catch(function(e){
+    if(e&&e.name==="AbortError")return;
+    var s=e&&e.status,m=e&&e.message||"";
+    if(s===429)a.t="Лимит бесплатного API: подожди минуту и попробуй снова. "+m;
+    else if(s===400||s===401||s===403)a.t="Сервер не принял запрос. Проверь ключ и название модели в настройках. "+m;
+    else if(s===404)a.t="Модель не найдена. Поменяй название модели в настройках. "+m;
+    else a.t="Не удалось связаться с сервером. Проверь интернет. "+m;
+    a.err=1})
+  .then(function(){
+    if(!a.t){a.t="…"}
+    busy=false;ctl=null;setBtn();save();render();idle();
+    if(a.err||a.t==="…")restart();else speak(a.t)});
+}
+function grow(){inp.style.height="auto";inp.style.height=Math.min(inp.scrollHeight,130)+"px"}
+inp.addEventListener("input",grow);
+inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send(inp.value)}});
+$("snd").onclick=function(){if(busy&&ctl)ctl.abort();else send(inp.value)};
+$("menu").onclick=function(){side(true)};
+$("shade").onclick=function(){side(false)};
+$("new").onclick=newChat;
+$("nb").onclick=function(){newChat();side(false)};
+$("clr").onclick=function(){S.chats=[];S.cur=null;newChat();side(false)};
+$("pl").onclick=function(){$("plus").classList.toggle("o")};
+Array.prototype.forEach.call($("plus").querySelectorAll("button"),function(b){b.onclick=function(){
+  $("plus").classList.remove("o");var p=b.getAttribute("data-p");
+  if(/: $/.test(p)){inp.value=p;inp.focus();grow()}else send(p)}});
+
+/* настройки */
+function syncSet(){var p=S.prov;$("prov").value=p;$("key").value=S.keys[p]||"";$("model").value=S.models[p]||"";$("model").placeholder="Модель (по умолчанию "+PROV[p].m+")";$("hint").textContent=PROV[p].h}
+$("prov").onchange=function(){S.prov=$("prov").value;save();syncSet()};
+$("key").oninput=function(){S.keys[S.prov]=$("key").value.trim();save()};
+$("model").oninput=function(){S.models[S.prov]=$("model").value.trim();save()};
+function sw(id,key,after){var b=$(id);function r(){b.classList.toggle("on",!!S.set[key])}r();
+  b.onclick=function(){if(b.disabled)return;S.set[key]=!S.set[key];save();r();if(after)after()}}
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+sw("s_vc","vc",function(){if(!S.set.vc&&voice)stopVoice()});
+sw("s_sp","sp",function(){if(!S.set.sp){try{speechSynthesis.cancel()}catch(e){}}});
+sw("s_th","th",theme);
+$("opset").onclick=function(){side(false);syncSet();$("set").classList.add("o")};
+$("cs").onclick=function(){$("set").classList.remove("o")};
+$("set").onclick=function(e){if(e.target===$("set"))$("set").classList.remove("o")};
+
+/* микрофон */
+var mic=$("mic");
+function restart(){if(voice&&!listening&&!speaking&&!busy)setTimeout(function(){if(voice&&!listening&&!speaking&&!busy)startRec()},350)}
+function stopVoice(){voice=false;try{rec&&rec.stop()}catch(e){}mic.classList.remove("on");island("","ORVEX")}
+function startRec(){
+  rec=new SR();rec.lang="ru-RU";rec.interimResults=true;rec.continuous=false;
+  rec.onstart=function(){listening=true;mic.classList.add("on");island("ls","слушаю…")};
+  rec.onresult=function(e){var r=e.results[e.results.length-1];
+    if(!r.isFinal){island("ls",r[0].transcript.slice(-40));return}
+    var t=r[0].transcript;
+    if(voice)handleVoice(t);else{inp.value=(inp.value?inp.value+" ":"")+t;grow()}};
+  rec.onerror=function(e){if(e.error==="not-allowed"||e.error==="service-not-allowed"){voice=false;island("","нет доступа к микрофону")}};
+  rec.onend=function(){listening=false;mic.classList.remove("on");if(voice)restart();else island("","ORVEX")};
+  try{rec.start()}catch(e){}
+}
+if(SR){mic.hidden=false;
+  mic.onclick=function(){
+    if(listening||voice){stopVoice();return}
+    voice=!!S.set.vc;startRec()}
+}else{$("s_vc").disabled=true;$("vcn").textContent="Этот браузер не поддерживает распознавание речи. Открой в Chrome или Safari."}
+
+render();list();
+if(!S.keys[S.prov]){syncSet();$("set").classList.add("o")}
+})();
+</script>
+</body>
+</html>
