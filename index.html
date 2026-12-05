@@ -299,7 +299,7 @@ function send(text){
   inp.value="";grow();render();
   var el=chat.lastChild.firstChild;
   busy=true;setBtn();ctl={aborted:false,rd:null,abort:function(){this.aborted=true;try{this.rd&&this.rd.cancel()}catch(e){}}};island("th","думает…");
-  ask(hist,ctl.signal,function(t){a.t=t;el.textContent=t;chat.scrollTop=chat.scrollHeight;island("sp",t.slice(-40).replace(/\s+/g," "))})
+  ask(hist,ctl,function(t){a.t=t;el.textContent=t;chat.scrollTop=chat.scrollHeight;island("sp",t.slice(-40).replace(/\s+/g," "))})
   .catch(function(e){
     if(e&&e.name==="AbortError")return;
     var s=e&&e.status,m=e&&e.message||"";
